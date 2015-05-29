@@ -1,6 +1,6 @@
 **Installation Instructions for bayarea_urbansim data regeneration scripts**
 
-This document lists the Windows installation steps for the bayarea_urbansim base-year data regeneration scripts. This is how to generate a bayarea_v3.h5 model input file. 
+This document lists the Windows installation steps for the bayarea_urbansim base-year data regeneration scripts. This allows you to generate a bayarea_v3.h5 model input file. 
 
 **Steps**
 
