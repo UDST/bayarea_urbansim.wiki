@@ -25,3 +25,6 @@
 * stories1: building stories is null or less than 1, and n, set to 1
 * stories3_cs_elevator:  building stories is 1 or fewer, and stories not otherwise imputed, but Costar indicates that an elevator exists-  set stories to 3.
 * stories_corrected:  county-specific fix to stories-  manual correction when wrong values noticed (e.g. 99 story building in single-family neighborhood)
+
+
+Note that when values are altered as part of scaling-to-match a zonal target (e.g. scaling year_built to match a reasonable zonal average year_built, or scaling non_residential_sqft to match a zonal target sum), this is not noted as an imputation_flag because it usually affects all records.  
