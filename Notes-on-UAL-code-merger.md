@@ -16,17 +16,27 @@ related issue, we do supply and demand for each of rent and own, but not across 
 
 Seems like using rent vs price to allocate unit tenure w/o considering demand can leave unplaced households.  Good from a modeling perspective, bad from MTC’s perspective.  Similar question to running hlcms before developer - running after guarantees placement at the end of the run…  We should make a test in summary.py or similar that all households and jobs get placed.  From an MTC perspective, that’s an error.
 
-#### Small tweaks
+### Small tweaks
 
-ual.py line 291 - seems to use 1 and 2 for rent/own, why not “rent” and “own”
+#### Use of ints to indicate tenure changes to strings
 
-whether to prefix methods with ual_, call file ual.py, etc
+ual.py line 291 and various places use 1 and 2 to indicate whether a household or unit are rental or owner.  This has been changed to the strings "rent" and "own" so that the modeler doesn't have to remember which is which.  Along those lines, the hownrent attribute on both households and units has been changed to the name "tenure."
 
-Still need to do something about ual_settings
+#### Naming convention
 
-Looks like non_residential_price should be non_residential_rent.  (Not related to ual code)
+In most places, the use of the ual_ prefix everywhere has been removed.  For instance, ual_owner_hlcm is just owner_hlcm.  The non-UAL versions of these models have just been removed.  The ual.py is still called ual.py and most of the code is kept together in that module as a way to justify the slightly different coding styles and to give the UAL credit for their excellent work.
 
-ual_update_building_residential_price - maybe should be an aggregation xwvariable instead of an orca step?  I think it’s a step so the building model can run or the unit model can run, but if we drop the building model, maybe we can drop this one too in favor of aggregation variables.
+#### ual_settings.yaml
+
+Along those lines, the separate ual settings file has just been moved to attribute in the main settings.yaml file.
+
+#### non_residential_price -> non_residential_price
+
+This is entirely unrelated to the UAL code, but careful thinking about the rent and price sides of the model lead me to realize we should be calling the attribute non_residential_price on buildings non_residential_rent.
+
+#### ual_update_building_residential_price
+
+In a few places, there was a proliferation of modeling steps.  I took a few of these out.  It's a matter of taste, but I feel like orca.step should only be called a couple dozen times in a modeling run.  In this case there was a model step which updated the building price from simulated unit prices and rents.  I turned this into an aggregation variable rather than a separate step.  In all fairness, it was likely a step in order to keep separate modeling workflows between UAL and MTC, which we decided to merge together.
 
 #### Clean up
 
@@ -46,6 +56,5 @@ There are now three cap rates in play - one is in ual_settings, one is here and 
 
 The core urbansim crashes when doing an lcm with no alternatives, which is a problem when running the unplaced hlcm on the renter side (no unplaced renters)
 
-hownrent should just be called tenure?
 
 deed restricted units were moved to the unit table
