@@ -14,9 +14,15 @@ A second performance bug was found and [fixed](https://github.com/UDST/urbansim/
 
 ## Verification (of outcomes)
 
+#### Empirical verification
+
 Does assigning tenure using the higher of rent and price really work?  I mapped prices and rents over the 30 year simulation and the results seem quite good.  I do think the one major problem is that the tenure of a building goes to the price/rent that is the highest in an area.  This is not incorrect, but it seems like the results should be probabilistic and now be *all* rent or *all* own, but be dependent on the relative ratio of rents / prices in an area.
 
+### Balance rents and prices
+
 Given that rent/price are used to drive the tenure of new units and buildings, we also needed a mechanism to drive the relative magnitude of rents and prices.  We do that be looking at the utilization of rental and owner units using [this](https://github.com/UDST/bayarea_urbansim/blob/098cb7f91a4c43569cc7fa572f6ba66dd1f1d46a/baus/ual.py#L840) code.  If rental units have a lower vacancy rate, rental rates go up, and vice versa with ownership and prices.  This change is affected through the cap rate.
+
+#### No unplaced households
 
 It also seems that using this kind of logic could leave us with vacancies at the end of the simulation in one of the rent/own segments, while at the same time we have unplaced households.  Since unplaced households are not allowed in the MTC planning context, we run special HLCMs at the end which do not respect tenure in order to place any unplaced households.  Luckily, at this point we have tuned the rent/price balance such that we these HLCMs do not currently place any households.
 
