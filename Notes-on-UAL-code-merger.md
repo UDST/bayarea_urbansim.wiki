@@ -12,13 +12,13 @@ Currently the orca_test code is commented out of bayarea_urbansim and an [issue]
 
 A second performance bug was found and [fixed](https://github.com/UDST/urbansim/commit/286e61049ac1e67c7e7a9eec8acecea704b1a332) in UrbanSim, which was uncovered by the UAL changes.  The system now runs in about 7 minutes longer because of the UAL changes, for a total of about 80 minutes for 5 year iterations.
 
-## Verification
+## Verification (of outcomes)
 
-does assigning tenure using higher of rent and price really work?  map and exploratory analysis of the hedonic results, especially over time?
+Does assigning tenure using the higher of rent and price really work?  I mapped prices and rents over the 30 year simulation and the results seem quite good.  I do think the one major problem is that the tenure of a building goes to the price/rent that is the highest in an area.  This is not incorrect, but it seems like the results should be probabilistic and now be *all* rent or *all* own, but be dependent on the relative ratio of rents / prices in an area.
 
-related issue, we do supply and demand for each of rent and own, but not across rent and own.  If we want to use price/rent to pick tenure, don’t we need demand to drive price/rent.
+Given that rent/price are used to drive the tenure of new units and buildings, we also needed a mechanism to drive the relative magnitude of rents and prices.  We do that be looking at the utilization of rental and owner units using [this](https://github.com/UDST/bayarea_urbansim/blob/098cb7f91a4c43569cc7fa572f6ba66dd1f1d46a/baus/ual.py#L840) code.  If rental units have a lower vacancy rate, rental rates go up, and vice versa with ownership and prices.  This change is affected through the cap rate.
 
-Seems like using rent vs price to allocate unit tenure w/o considering demand can leave unplaced households.  Good from a modeling perspective, bad from MTC’s perspective.  Similar question to running hlcms before developer - running after guarantees placement at the end of the run…  We should make a test in summary.py or similar that all households and jobs get placed.  From an MTC perspective, that’s an error.
+It also seems that using this kind of logic could leave us with vacancies at the end of the simulation in one of the rent/own segments, while at the same time we have unplaced households.  Since unplaced households are not allowed in the MTC planning context, we run special HLCMs at the end which do not respect tenure in order to place any unplaced households.  Luckily, at this point we have tuned the rent/price balance such that we these HLCMs do not currently place any households.
 
 ## Small tweaks
 
