@@ -42,7 +42,7 @@ This is entirely unrelated to the UAL code, but careful thinking about the rent 
 
 In a few places, there was a proliferation of modeling steps.  It's a matter of taste, but I feel like orca.step should only be called a couple dozen times in a modeling run.  In this case there was a model step which updated the building price from simulated unit prices and rents.  I turned this into an aggregation variable rather than a separate step.  In all fairness, it was likely a step in order to keep separate modeling workflows between UAL and MTC, which we decided to merge together.
 
-#### Clean up
+## Clean up
 
 drop current building-style hedonics and lcms?
 
