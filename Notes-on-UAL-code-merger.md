@@ -4,9 +4,9 @@ This document is a description of the merger of the UAL code into merger.  The w
 
 #### Orca Test
 
-I’m not sure of this, but I think orca_test does multi-level joins to test foreign keys.  Doesn’t this have a huge performance impact?  Opened issue on orca_test, not our responsibility to fix
+Orca test is a very useful tool to ensure certain orca attributes are available, that they're the right types, and that the values match certain ranges.  In short, it's a schema checker.  Unfortunately it's very slow right now, I think because it does multi-level joins to test foreign keys.  Currently the orca test code is comment out and an [issue](https://github.com/UDST/orca_test/issues/16) has been opened on orca_test. So far there's been little movement on that issue.  If the speed improvements don't happen in orca_test, it would be good to implement a mode where the code can be turned on and off depending on the user's needs.
 
-On that note, we should test the performance of non-ual flow vs ual flow.  Understood at this point.  With performance bug fix in urbansim and fix in orca_test, ual code is only 7 minutes additional.
+A second performance bug was found and [fixed](https://github.com/UDST/urbansim/commit/286e61049ac1e67c7e7a9eec8acecea704b1a332) in UrbanSim, which was uncovered by the UAL changes.  The system now runs in about 7 minutes longer because of the UAL changes, for a total of about 80 minutes for 5 year iterations.
 
 #### Verification
 
