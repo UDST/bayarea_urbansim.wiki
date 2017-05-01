@@ -18,7 +18,7 @@ A second performance bug was found and [fixed](https://github.com/UDST/urbansim/
 
 Does assigning tenure using the higher of rent and price really work?  I mapped prices and rents over the 30 year simulation and the results seem quite good.  I do think the one major problem is that the tenure of a building goes to the price/rent that is the highest in an area.  This is not incorrect, but it seems like the results should be probabilistic and now be *all* rent or *all* own, but be dependent on the relative ratio of rents / prices in an area.
 
-### Balance rents and prices
+#### Balance rents and prices
 
 Given that rent/price are used to drive the tenure of new units and buildings, we also needed a mechanism to drive the relative magnitude of rents and prices.  We do that be looking at the utilization of rental and owner units using [this](https://github.com/UDST/bayarea_urbansim/blob/098cb7f91a4c43569cc7fa572f6ba66dd1f1d46a/baus/ual.py#L840) code.  If rental units have a lower vacancy rate, rental rates go up, and vice versa with ownership and prices.  This change is affected through the cap rate.
 
@@ -50,21 +50,30 @@ In a few places, there was a proliferation of modeling steps.  It's a matter of 
 
 ## Clean up
 
-drop current building-style hedonics and lcms?
+#### Initialization
 
-initialization should be moved to baus preprocessing step
+Initialization has been moved into the "preprocessing" step.  This ended up being harder than it sounds because of dependencies on other tables that were also being preprocessed, but has been accomplished.
 
-Need to verify how new hlcms segment on income, and remove baus variables for vacant affordable and market rate units and replace with new version.
+#### Remove old code
 
-Need to move treatment of deed restricted units into new hlcm models and attach to units
+The old building-level hedonics/LCMs have been removed and the building-level workflow in baus.py has been removed as well.  UAL models are used everywhere.
 
-If we drop the old model sequence we can clean up the two simulations types in baus.py
+#### Attach deed_restricted to deed restricted units, use in HLCMs
 
-I actually like reconcile_placed_households to keep building_id and unit_id in sync.  If we’re going that far, can we add parcel_id too?  We could simplify a lot of 2-level joins and make them 1-level.  If we drop building_ids, we will need 3-level joins.  (Decided to leave this one as-is.)
+The UAL code did not create deed restricted units, so this attribute was added to the unit tables after the developer model is run and the attribute is used in the HLCMs.  New HLCMs were added for low income people to be placed into deed restricted units (filters high income households so that can't place in deed restricted units).  A lot of code was removed to compute vacant affordable and market rate unit using the old building attributes.
 
-There are now three cap rates in play - one is in ual_settings, one is here and one is implicit here - also it’s a good idea to clean up the building price calculations to include the new difference between owner and rental housing, and a better computation of land price
+#### reconcile_placed_households
 
-The core urbansim crashes when doing an lcm with no alternatives, which is a problem when running the unplaced hlcm on the renter side (no unplaced renters)
+reconcile_placed_households is used to keep building_id and unit_id in sync.  This allows being able to do joins from households to buildings to parcels and so forth without having to join to units first.  This is nice because it increases performance significantly.
 
+This was also used to that the building code would not be affected by the UAL changes, and so could be removed when removing the building workflow, but I decided to leave it.
 
-deed restricted units were moved to the unit table
+I wondered if we should be adding parcel_id to this step as well so that the join could be done directly to parcels.  So far I haven't made that change, but it's an option in the future.
+
+#### Cap rates
+
+There were three cap rates in play - one is in ual_settings, one in the sqft proforma, and one implicit in the building price calculation.  Now there's only one cap rate which is read from settings and is also used to balance the rental and owner hedonics.
+
+#### Bug in UrbanSim
+
+The core urbansim would crash when doing an lcm with no alternatives, which is a problem when running the unplaced hlcm on the renter side (no unplaced renters).  This couldn't be fixed outside of UrbanSim, since filters are applied by UrbanSim and it's therefore not known how many choosers there are until the filters run.  I fixed the bug [here](https://github.com/UDST/urbansim/commit/286e61049ac1e67c7e7a9eec8acecea704b1a332).
