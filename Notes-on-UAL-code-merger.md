@@ -6,9 +6,11 @@ This document is a description of the merger of the UAL code into merger.  The w
 
 Orca test is a very useful tool to ensure certain orca attributes are available, that they're the right types, and that the values match certain ranges.  In short, it's a schema checker.  Unfortunately it's very slow right now, I think because it does multi-level joins to test foreign keys.  Currently the orca test code is comment out and an [issue](https://github.com/UDST/orca_test/issues/16) has been opened on orca_test. So far there's been little movement on that issue.  If the speed improvements don't happen in orca_test, it would be good to implement a mode where the code can be turned on and off depending on the user's needs.
 
+#### Second performance bug
+
 A second performance bug was found and [fixed](https://github.com/UDST/urbansim/commit/286e61049ac1e67c7e7a9eec8acecea704b1a332) in UrbanSim, which was uncovered by the UAL changes.  The system now runs in about 7 minutes longer because of the UAL changes, for a total of about 80 minutes for 5 year iterations.
 
-#### Verification
+## Verification
 
 does assigning tenure using higher of rent and price really work?  map and exploratory analysis of the hedonic results, especially over time?
 
@@ -16,7 +18,7 @@ related issue, we do supply and demand for each of rent and own, but not across 
 
 Seems like using rent vs price to allocate unit tenure w/o considering demand can leave unplaced households.  Good from a modeling perspective, bad from MTC’s perspective.  Similar question to running hlcms before developer - running after guarantees placement at the end of the run…  We should make a test in summary.py or similar that all households and jobs get placed.  From an MTC perspective, that’s an error.
 
-### Small tweaks
+## Small tweaks
 
 #### Use of ints to indicate tenure changes to strings
 
